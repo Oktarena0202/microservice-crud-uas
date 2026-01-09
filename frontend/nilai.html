@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Nilai</title>
+</head>
+<body>
+
+<h2>Data Nilai</h2>
+
+<input id="id" placeholder="ID">
+<input id="nim" placeholder="NIM">
+<input id="mk" placeholder="Mata Kuliah">
+<input id="nilai" placeholder="Nilai">
+<button onclick="tambahNilai()">Tambah</button>
+
+<ul id="list"></ul>
+
+<script>
+function tambahNilai() {
+  fetch('http://localhost:3002/nilai', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      id: document.getElementById('id').value,
+      nim: document.getElementById('nim').value,
+      mata_kuliah: document.getElementById('mk').value,
+      nilai: document.getElementById('nilai').value
+    })
+  }).then(() => loadNilai());
+}
+
+function loadNilai() {
+  fetch('http://localhost:3002/nilai')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('list').innerHTML =
+        data.map(n => `<li>${n.nim} - ${n.mata_kuliah} (${n.nilai})</li>`).join('');
+    });
+}
+
+loadNilai();
+</script>
+
+</body>
+</html>

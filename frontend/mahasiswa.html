@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mahasiswa</title>
+</head>
+<body>
+
+<h2>Data Mahasiswa</h2>
+
+<input id="nim" placeholder="NIM">
+<input id="nama" placeholder="Nama">
+<button onclick="tambahMahasiswa()">Tambah</button>
+
+<ul id="list"></ul>
+
+<script>
+function tambahMahasiswa() {
+  fetch('http://localhost:3001/mahasiswa', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      nim: document.getElementById('nim').value,
+      nama: document.getElementById('nama').value
+    })
+  }).then(() => loadMahasiswa());
+}
+
+function loadMahasiswa() {
+  fetch('http://localhost:3001/mahasiswa')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('list').innerHTML =
+        data.map(m => `<li>${m.nim} - ${m.nama}</li>`).join('');
+    });
+}
+
+loadMahasiswa();
+</script>
+
+</body>
+</html>
+
