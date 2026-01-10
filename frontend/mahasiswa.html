@@ -1,42 +1,87 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-  <title>Mahasiswa</title>
+  <meta charset="UTF-8">
+  <title>Menu Rumah Makan</title>
 </head>
 <body>
 
-<h2>Data Mahasiswa</h2>
+<h2>🍜 Menu Rumah Makan</h2>
 
-<input id="nim" placeholder="NIM">
-<input id="nama" placeholder="Nama">
-<button onclick="tambahMahasiswa()">Tambah</button>
+<input type="hidden" id="id">
+<input type="text" id="nama" placeholder="Nama Menu">
+<input type="number" id="harga" placeholder="Harga">
+<button onclick="simpan()">Simpan</button>
 
-<ul id="list"></ul>
+<table border="1">
+  <thead>
+    <tr>
+      <th>Nama</th>
+      <th>Harga</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody id="list"></tbody>
+</table>
 
 <script>
-function tambahMahasiswa() {
-  fetch('http://localhost:3001/mahasiswa', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      nim: document.getElementById('nim').value,
-      nama: document.getElementById('nama').value
-    })
-  }).then(() => loadMahasiswa());
-}
+const API = "http://localhost:3000/mahasiswa";
 
-function loadMahasiswa() {
-  fetch('http://localhost:3001/mahasiswa')
+function load() {
+  fetch(API)
     .then(res => res.json())
     .then(data => {
-      document.getElementById('list').innerHTML =
-        data.map(m => `<li>${m.nim} - ${m.nama}</li>`).join('');
+      let html = "";
+      data.forEach(d => {
+        html += `
+          <tr>
+            <td>${d.nama}</td>
+            <td>${d.harga}</td>
+            <td>
+              <button onclick="edit(${d.id}, '${d.nama}', ${d.harga})">Edit</button>
+              <button onclick="hapus(${d.id})">Hapus</button>
+            </td>
+          </tr>`;
+      });
+      document.getElementById("list").innerHTML = html;
     });
 }
 
-loadMahasiswa();
+function simpan() {
+  const id = document.getElementById("id").value;
+  const data = {
+    nama: document.getElementById("nama").value,
+    harga: document.getElementById("harga").value
+  };
+
+  if (id) {
+    fetch(`${API}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(load);
+  } else {
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(load);
+  }
+}
+
+function edit(id, nama, harga) {
+  document.getElementById("id").value = id;
+  document.getElementById("nama").value = nama;
+  document.getElementById("harga").value = harga;
+}
+
+function hapus(id) {
+  fetch(`${API}/${id}`, { method: "DELETE" })
+    .then(load);
+}
+
+load();
 </script>
 
 </body>
 </html>
-
